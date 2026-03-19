@@ -1,7 +1,13 @@
+/**
+ * statusBarController.ts
+ * 状态栏控制模块
+ * 管理右下角单位+基准值指示器，支持自定义图标和对齐位置
+ */
+
 import * as vscode from 'vscode'
 
-export type RelativeUnit = 'rem' | 'em' | '%' | 'vw' | 'vh'
-export const UNIT_CYCLE: RelativeUnit[] = ['rem', 'em', '%', 'vw', 'vh']
+export type RelativeUnit = 'rem' | 'em' | '%' | 'vw' | 'vh' | 'rpx'
+export const UNIT_CYCLE: RelativeUnit[] = ['rem', 'em', '%', 'vw', 'vh', 'rpx']
 
 const DEFAULT_BASE: Record<RelativeUnit, number> = {
     rem: 16,
@@ -9,6 +15,7 @@ const DEFAULT_BASE: Record<RelativeUnit, number> = {
     '%': 1920,
     vw: 1920,
     vh: 1080,
+    rpx: 375,
 }
 
 const DELETE_BUTTON: vscode.QuickInputButton = {
@@ -22,6 +29,7 @@ export class StatusBarController {
     private emParentSize: number | null = null
     private statusBarItem: vscode.StatusBarItem
     private context: vscode.ExtensionContext
+    private _flashTimer: ReturnType<typeof setTimeout> | undefined
 
     constructor(context: vscode.ExtensionContext) {
         this.context = context
@@ -32,15 +40,35 @@ export class StatusBarController {
         const savedBase = context.workspaceState.get<number>(`pxConverter.base.${this.activeUnit}`)
         this.activeBase = savedBase && savedBase > 0 ? savedBase : DEFAULT_BASE[this.activeUnit]
 
-        this.statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 10000)
+        // 读取自定义图标和对齐位置配置
+        const cfg = vscode.workspace.getConfiguration('pxConverter')
+        const iconId = cfg.get<string>('statusBarIcon', 'symbol-unit')
+        const alignStr = cfg.get<string>('statusBarAlignment', 'right')
+        const alignment = alignStr === 'left'
+            ? vscode.StatusBarAlignment.Left
+            : vscode.StatusBarAlignment.Right
+
+        this.statusBarItem = vscode.window.createStatusBarItem(alignment, 10000)
         this.statusBarItem.command = 'pxConverter.openMenu'
         this.statusBarItem.tooltip = '点击切换单位 / 基准值'
-        this.updateDisplay()
+        this.updateDisplay(iconId)
         this.statusBarItem.show()
     }
 
     getActiveUnit(): RelativeUnit { return this.activeUnit }
     getActiveBase(): number { return this.activeBase }
+
+    /** 转换完成后调用，状态栏短暂变绿闪烁提示（同 devcalc） */
+    flash(): void {
+        const cfg = vscode.workspace.getConfiguration('pxConverter')
+        if (!cfg.get<boolean>('statusBarFlash', true)) { return }
+        this.statusBarItem.color = '#66f859'
+        if (this._flashTimer) { clearTimeout(this._flashTimer) }
+        this._flashTimer = setTimeout(() => {
+            this.statusBarItem.color = undefined
+            this._flashTimer = undefined
+        }, 380)
+    }
 
     cycleUnit(): void {
         const idx = UNIT_CYCLE.indexOf(this.activeUnit)
@@ -53,7 +81,6 @@ export class StatusBarController {
     }
 
     async openMenu(): Promise<void> {
-        // 第一级：选择单位
         const unitItems: vscode.QuickPickItem[] = UNIT_CYCLE.map(u => ({
             label: u,
             description: u === this.activeUnit ? '$(check) 当前' : '',
@@ -78,7 +105,6 @@ export class StatusBarController {
             this.updateDisplay()
         }
 
-        // 第二级：选择基准
         await this.selectBase()
     }
 
@@ -195,10 +221,17 @@ export class StatusBarController {
             case 'vw': return `${value}px = 100vw`
             case 'vh': return `${value}px = 100vh`
             case '%': return `${value}px = 100%`
+            case 'rpx': return `${value}px 屏幕 / 750rpx`
         }
     }
 
-    private updateDisplay(): void {
-        this.statusBarItem.text = `$(symbol-unit) ${this.activeUnit}  ${this.formatBaseLabel(this.activeBase, this.activeUnit)}`
+    private updateDisplay(iconId?: string): void {
+        if (!iconId) {
+            const cfg = vscode.workspace.getConfiguration('pxConverter')
+            iconId = cfg.get<string>('statusBarIcon', 'symbol-unit')
+        }
+        const cfg = vscode.workspace.getConfiguration('pxConverter')
+        const breakpointIcon = cfg.get<boolean>('enableBreakpointMap', false) ? ' $(arrow-swap)' : ''
+        this.statusBarItem.text = `$(${iconId}) ${this.activeUnit}  ${this.formatBaseLabel(this.activeBase, this.activeUnit)}${breakpointIcon}`
     }
 }

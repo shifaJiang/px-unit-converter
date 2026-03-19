@@ -25,13 +25,23 @@ export class ConfigManager {
         const viewportWidth = this.dynamicBase.viewportWidth ?? cfg.get<number>('viewportWidth', DEFAULT_CONFIG.viewportWidth)
         const viewportHeight = this.dynamicBase.viewportHeight ?? cfg.get<number>('viewportHeight', DEFAULT_CONFIG.viewportHeight)
         const containerSize = this.dynamicBase.containerSize ?? cfg.get<number>('containerSize', DEFAULT_CONFIG.containerSize)
+        const rpxRatio = cfg.get<number>('rpxRatio', DEFAULT_CONFIG.rpxRatio)
+        const rpxScreenWidth = this.dynamicBase.rpxScreenWidth ?? cfg.get<number>('rpxScreenWidth', DEFAULT_CONFIG.rpxScreenWidth)
+        const minValue = cfg.get<number>('minValue', DEFAULT_CONFIG.minValue)
 
-        const newConfig = { baseFontSize, viewportWidth, viewportHeight, containerSize }
+        const newConfig: ConversionConfig = {
+            baseFontSize,
+            viewportWidth,
+            viewportHeight,
+            containerSize,
+            rpxRatio,
+            rpxScreenWidth,
+            minValue,
+        }
 
-        // 校验所有配置项必须 > 0
-        const invalidKeys = Object.entries(newConfig)
-            .filter(([, v]) => v <= 0)
-            .map(([k]) => k)
+        // 校验核心配置项必须 > 0（minValue 允许为 0）
+        const invalidKeys = (['baseFontSize', 'viewportWidth', 'viewportHeight', 'containerSize', 'rpxRatio', 'rpxScreenWidth'] as const)
+            .filter(k => newConfig[k] <= 0)
 
         if (invalidKeys.length > 0) {
             vscode.window.setStatusBarMessage(
@@ -49,13 +59,14 @@ export class ConfigManager {
      * 状态栏切换基准时调用
      * 根据当前激活单位，将对应的配置项设为动态覆盖值
      */
-    setActiveBase(unit: 'rem' | 'em' | '%' | 'vw' | 'vh', value: number): void {
+    setActiveBase(unit: 'rem' | 'em' | '%' | 'vw' | 'vh' | 'rpx', value: number): void {
         switch (unit) {
             case 'rem':
             case 'em': this.dynamicBase.baseFontSize = value; break
             case 'vw': this.dynamicBase.viewportWidth = value; break
             case 'vh': this.dynamicBase.viewportHeight = value; break
             case '%': this.dynamicBase.containerSize = value; break
+            case 'rpx': this.dynamicBase.rpxScreenWidth = value; break
         }
     }
 }

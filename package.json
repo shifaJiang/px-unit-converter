@@ -2,14 +2,14 @@
   "name": "px-unit-converter",
   "displayName": "PX Unit Converter",
   "description": "VS Code 插件：将 CSS px 值快速转换为 rem、em、%、vw、vh，支持双向智能转换与状态栏单位切换",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "engines": {
     "vscode": "^1.80.0"
   },
   "categories": ["Other"],
+  "icon": "icon.png",
   "main": "./out/extension",
-  "icon": "./icon.png",
-  "publisher": "shifaJiang",
+  "publisher": "shifaJ",
 "repository": {
   "type": "git",
   "url": "https://github.com/shifaJiang/px-unit-converter"
@@ -18,6 +18,7 @@
   "activationEvents": ["onStartupFinished"],
   "contributes": {
     "configurationDefaults": {
+      "editor.inlayHints.enabled": "on",
       "[css]": {
         "editor.quickSuggestions": { "other": true, "comments": false, "strings": false }
       },
@@ -34,6 +35,7 @@
       { "command": "pxConverter.toPercent",    "title": "PX Converter: 转换为 %" },
       { "command": "pxConverter.toVw",         "title": "PX Converter: 转换为 vw" },
       { "command": "pxConverter.toVh",         "title": "PX Converter: 转换为 vh" },
+      { "command": "pxConverter.toRpx",        "title": "PX Converter: 转换为 rpx" },
       { "command": "pxConverter.smartConvert", "title": "PX Converter: 双向智能转换" },
       { "command": "pxConverter.cycleUnit",    "title": "PX Converter: 切换激活单位" },
       { "command": "pxConverter.selectBase",   "title": "PX Converter: 切换基准值" },
@@ -49,17 +51,32 @@
     "configuration": {
       "title": "PX Converter",
       "properties": {
-        "pxConverter.baseFontSize":  { "type": "number", "default": 16,   "description": "rem/em 转换基准字体大小（px）" },
-        "pxConverter.viewportWidth": { "type": "number", "default": 1920, "description": "vw 转换基准视口宽度（px）" },
-        "pxConverter.viewportHeight":{ "type": "number", "default": 1080, "description": "vh 转换基准视口高度（px）" },
-        "pxConverter.containerSize": { "type": "number", "default": 1920, "description": "% 转换基准容器尺寸（px）" }
+        "pxConverter.baseFontSize":      { "type": "number",  "default": 16,           "description": "rem/em 转换基准字体大小（px）" },
+        "pxConverter.viewportWidth":     { "type": "number",  "default": 1920,         "description": "vw 转换基准视口宽度（px）" },
+        "pxConverter.viewportHeight":    { "type": "number",  "default": 1080,         "description": "vh 转换基准视口高度（px）" },
+        "pxConverter.containerSize":     { "type": "number",  "default": 1920,         "description": "% 转换基准容器尺寸（px）" },
+        "pxConverter.rpxRatio":          { "type": "number",  "default": 750,          "description": "rpx 设计稿总宽度（rpx），通常为 750" },
+        "pxConverter.rpxScreenWidth":    { "type": "number",  "default": 375,          "description": "rpx 目标屏幕分辨率宽度（px），如 iPhone 逻辑像素 375，物理像素 750" },
+        "pxConverter.minValue":          { "type": "number",  "default": 0,            "description": "精度控制：忽略绝对值 ≤ 此值的 px，0 表示不忽略" },
+        "pxConverter.statusBarIcon":     { "type": "string",  "default": "symbol-unit","description": "状态栏图标 ID（VS Code ThemeIcon 名称，如 symbol-unit、tools、paintcan）" },
+        "pxConverter.statusBarAlignment":{ "type": "string",  "default": "right",      "enum": ["left", "right"], "description": "状态栏指示器位置：left 或 right" },
+        "pxConverter.statusBarFlash":    { "type": "boolean", "default": true,         "description": "转换成功时状态栏短暂闪烁绿色提示" },
+        "pxConverter.enableLineAnnotations": { "type": "boolean", "default": true,     "description": "在每行右侧显示相对单位对应的 px 值" },
+        "pxConverter.lineAnnotationsColor":  { "type": "string",  "default": "#6272a4","description": "行内注释颜色（CSS 颜色值）" },
+        "pxConverter.enableBreakpointMap":{ "type": "boolean", "default": false, "description": "启用断点映射：光标进入 @media 块时自动切换基准值" },
+        "pxConverter.breakpointMap":     {
+          "type": "object",
+          "default": {},
+          "description": "断点映射表，key 为基准值（px），value 为 @media 条件字符串。例：{ \"750\": \"(max-width: 750px)\", \"1920\": \"(min-width: 1920px)\" }"
+        }
       }
     }
   },
   "scripts": {
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "test": "node ./out/test/runTest.js"
+    "test": "node ./out/test/runTest.js",
+    "test:converter": "tsc -p ./ --noEmitOnError false && mocha out/test/converter.test.js"
   },
   "devDependencies": {
     "@types/vscode": "^1.80.0",
