@@ -1,0 +1,73 @@
+{
+  "name": "px-unit-converter",
+  "displayName": "PX Unit Converter",
+  "description": "VS Code 插件：将 CSS px 值快速转换为 rem、em、%、vw、vh，支持双向智能转换与状态栏单位切换",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": ["Other"],
+  "main": "./out/extension",
+  "icon": "icon.png",
+  "publisher": "shifaJiang",
+"repository": {
+  "type": "git",
+  "url": "https://github.com/你的用户名/px-unit-converter"
+},
+"license": "MIT",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "configurationDefaults": {
+      "[css]": {
+        "editor.quickSuggestions": { "other": true, "comments": false, "strings": false }
+      },
+      "[scss]": {
+        "editor.quickSuggestions": { "other": true, "comments": false, "strings": false }
+      },
+      "[less]": {
+        "editor.quickSuggestions": { "other": true, "comments": false, "strings": false }
+      }
+    },
+    "commands": [
+      { "command": "pxConverter.toRem",        "title": "PX Converter: 转换为 rem" },
+      { "command": "pxConverter.toEm",         "title": "PX Converter: 转换为 em" },
+      { "command": "pxConverter.toPercent",    "title": "PX Converter: 转换为 %" },
+      { "command": "pxConverter.toVw",         "title": "PX Converter: 转换为 vw" },
+      { "command": "pxConverter.toVh",         "title": "PX Converter: 转换为 vh" },
+      { "command": "pxConverter.smartConvert", "title": "PX Converter: 双向智能转换" },
+      { "command": "pxConverter.cycleUnit",    "title": "PX Converter: 切换激活单位" },
+      { "command": "pxConverter.selectBase",   "title": "PX Converter: 切换基准值" },
+      { "command": "pxConverter.openMenu",     "title": "PX Converter: 打开单位/基准菜单" }
+    ],
+    "keybindings": [
+      {
+        "command": "pxConverter.smartConvert",
+        "key": "alt+shift+p",
+        "when": "editorTextFocus"
+      }
+    ],
+    "configuration": {
+      "title": "PX Converter",
+      "properties": {
+        "pxConverter.baseFontSize":  { "type": "number", "default": 16,   "description": "rem/em 转换基准字体大小（px）" },
+        "pxConverter.viewportWidth": { "type": "number", "default": 1920, "description": "vw 转换基准视口宽度（px）" },
+        "pxConverter.viewportHeight":{ "type": "number", "default": 1080, "description": "vh 转换基准视口高度（px）" },
+        "pxConverter.containerSize": { "type": "number", "default": 1920, "description": "% 转换基准容器尺寸（px）" }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "node ./out/test/runTest.js"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.80.0",
+    "@types/mocha": "^10.0.0",
+    "@types/node": "^18.0.0",
+    "typescript": "^5.0.0",
+    "@vscode/test-electron": "^2.3.0",
+    "mocha": "^10.0.0",
+    "fast-check": "^3.0.0"
+  }
+}

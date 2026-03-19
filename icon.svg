@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- 背景 -->
+  <rect width="128" height="128" rx="20" fill="#1e1e2e"/>
+
+  <!-- px 文字（左上，灰色） -->
+  <text x="12" y="52" font-family="'Courier New', monospace" font-weight="bold" font-size="28" fill="#6c7086">px</text>
+
+  <!-- 箭头（双向） -->
+  <line x1="20" y1="72" x2="108" y2="72" stroke="#89b4fa" stroke-width="3" stroke-linecap="round"/>
+  <!-- 右箭头 -->
+  <polyline points="98,62 110,72 98,82" fill="none" stroke="#89b4fa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 左箭头 -->
+  <polyline points="30,62 18,72 30,82" fill="none" stroke="#89b4fa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- rem 文字（右下，蓝色高亮） -->
+  <text x="52" y="112" font-family="'Courier New', monospace" font-weight="bold" font-size="28" fill="#89b4fa">rem</text>
+</svg>
