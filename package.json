@@ -8,7 +8,7 @@
   },
   "categories": ["Other"],
   "main": "./out/extension",
-  "icon": "icon.svg",
+  "icon": "./icon.png",
   "publisher": "shifaJiang",
 "repository": {
   "type": "git",
