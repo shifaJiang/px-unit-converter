@@ -8,11 +8,11 @@
   },
   "categories": ["Other"],
   "main": "./out/extension",
-  "icon": "icon.png",
+  "icon": "icon.svg",
   "publisher": "shifaJiang",
 "repository": {
   "type": "git",
-  "url": "https://github.com/你的用户名/px-unit-converter"
+  "url": "https://github.com/shifaJiang/px-unit-converter"
 },
 "license": "MIT",
   "activationEvents": ["onStartupFinished"],
